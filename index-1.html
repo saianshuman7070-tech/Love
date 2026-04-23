@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<style>
+body{
+margin:0;
+font-family:sans-serif;
+background:black;
+color:white;
+overflow:hidden;
+}
+.fadeIn{
+animation:fadeIn 1.5s ease forwards;
+}
+@keyframes fadeIn{
+from{opacity:0;transform:scale(0.95);}
+to{opacity:1;transform:scale(1);}
+}
+#lock{
+position:fixed; inset:0;
+display:flex; flex-direction:column;
+justify-content:center; align-items:center;
+background:linear-gradient(45deg,#ff0066,#833ab4,#405de6);
+animation:bgMove 6s infinite alternate;
+}
+@keyframes bgMove{
+0%{background-position:0%}
+100%{background-position:100%}
+}
+.puzzle{
+display:grid;
+grid-template-columns:repeat(3,80px);
+gap:10px;
+}
+.tile{
+width:80px;height:80px;
+display:flex;justify-content:center;align-items:center;
+font-size:24px;
+background:rgba(255,255,255,0.2);
+border-radius:15px;
+cursor:pointer;
+transition:0.3s;
+}
+.tile:hover{transform:scale(1.1);}
+.correct{background:#ff0066;}
+#app{display:none;padding:15px;}
+.chat{
+max-width:400px;margin:auto;
+}
+.msg{
+background:#222;
+padding:10px 15px;
+border-radius:15px;
+margin:10px 0;
+width:fit-content;
+animation:slideUp 0.6s ease;
+}
+@keyframes slideUp{
+from{transform:translateY(20px);opacity:0;}
+to{transform:translateY(0);opacity:1;}
+}
+#proposal{
+display:none;text-align:center;
+}
+.question{
+font-size:30px;
+animation:zoomGlow 2s infinite alternate;
+}
+@keyframes zoomGlow{
+from{transform:scale(1);text-shadow:0 0 10px #ff0066;}
+to{transform:scale(1.1);text-shadow:0 0 25px #ff3399;}
+}
+.btn{
+padding:12px 25px;
+border:none;
+border-radius:25px;
+background:#ff0066;
+color:white;
+font-size:18px;
+cursor:pointer;
+margin-top:20px;
+transition:0.3s;
+}
+.btn:hover{transform:scale(1.1);}
+.heart{
+position:fixed;
+bottom:0;
+animation:float 5s linear infinite;
+}
+@keyframes float{
+to{transform:translateY(-700px) rotate(360deg);opacity:0;}
+}
+#gift{
+display:none;
+font-size:80px;
+text-align:center;
+cursor:pointer;
+animation:giftAnim 1s infinite;
+}
+@keyframes giftAnim{
+0%{transform:rotate(0deg);}
+25%{transform:rotate(5deg);}
+50%{transform:rotate(-5deg);}
+100%{transform:rotate(0deg);}
+}
+#canvas{
+display:none;
+background:white;
+margin:20px auto;
+border-radius:20px;
+box-shadow:0 0 20px #ff0066;
+}
+</style>
+</head>
+
+<body>
+
+<div id="lock">
+<h2>Unlock My Heart 💖</h2>
+<p>Tap: 💖 → 💕 → 💍</p>
+<div class="puzzle">
+<div class="tile">💍</div>
+<div class="tile">💖</div>
+<div class="tile">💕</div>
+<div class="tile">💖</div>
+<div class="tile">💍</div>
+<div class="tile">💕</div>
+</div>
+</div>
+
+<div id="app" class="fadeIn">
+<div class="chat" id="chat"></div>
+
+<div id="proposal">
+<h1 class="question">💍 Will You Marry Me? ❤️</h1>
+<button class="btn" onclick="yes()">YES 💖</button>
+</div>
+
+<div id="gift">🎁</div>
+<canvas id="canvas" width="300" height="150"></canvas>
+</div>
+
+<audio id="music" src="music.mp3" loop></audio>
+
+<script>
+let order=["💖","💕","💍"];
+let step=0;
+
+document.querySelectorAll(".tile").forEach(tile=>{
+tile.onclick=()=>{
+if(tile.innerHTML===order[step]){
+tile.classList.add("correct");
+step++;
+if(step===order.length) unlock();
+}else{
+step=0;
+document.querySelectorAll(".tile").forEach(t=>t.classList.remove("correct"));
+}
+}
+});
+
+function unlock(){
+lock.style.display="none";
+app.style.display="block";
+fadeMusic();
+startChat();
+}
+
+function fadeMusic(){
+let m=document.getElementById("music");
+m.volume=0;
+m.play();
+let v=0;
+let fade=setInterval(()=>{
+if(v<1){v+=0.05;m.volume=v;}
+else clearInterval(fade);
+},200);
+}
+
+let messages=[
+"Hey ❤️",
+"I want to tell you something...",
+"You are my happiness 💕",
+"I need you forever...",
+"So today..."
+];
+
+let i=0;
+
+function startChat(){
+function send(){
+if(i<messages.length){
+let m=document.createElement("div");
+m.className="msg";
+m.innerText=messages[i++];
+chat.appendChild(m);
+setTimeout(send,1200);
+}else{
+setTimeout(()=>proposal.style.display="block",1000);
+}
+}
+send();
+}
+
+function yes(){
+for(let i=0;i<70;i++){
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤️";
+h.style.left=Math.random()*100+"vw";
+h.style.fontSize=(Math.random()*20+10)+"px";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),5000);
+}
+document.body.style.background="#33001a";
+setTimeout(()=>{
+gift.style.display="block";
+},1200);
+}
+
+gift.onclick=function(){
+this.style.display="none";
+let canvas=document.getElementById("canvas");
+canvas.style.display="block";
+
+let ctx=canvas.getContext("2d");
+ctx.font="18px cursive";
+ctx.fillStyle="black";
+
+let text="You are only for me ❤️ Love you so much";
+let i=0;
+
+function draw(){
+ctx.clearRect(0,0,300,150);
+ctx.fillText(text.substring(0,i),10,80);
+i++;
+if(i<=text.length){
+setTimeout(draw,60);
+}
+}
+draw();
+}
+</script>
+
+</body>
+</html>
